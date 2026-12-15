@@ -7,6 +7,7 @@ const matchBody = document.querySelector('#matchBody');
 const messageForm = document.querySelector('#messageForm');
 const messageInput = document.querySelector('#messageInput');
 const chatTitle = document.querySelector('#chatTitle');
+const staticPages = location.hostname.endsWith('github.io');
 let socket = null;
 
 function showToast(text) {
@@ -35,6 +36,8 @@ function closeConnection() {
 findButton?.addEventListener('click', openChat);
 closeChat?.addEventListener('click', closeConnection);
 modal?.addEventListener('click', event => { if (event.target === modal) closeConnection(); });
+
+if (typeof io !== 'undefined') socket = io({ transports: ['websocket', 'polling'] });
 
 if (typeof io !== 'undefined') socket = io({ transports: ['websocket', 'polling'] });
 
@@ -80,9 +83,19 @@ socket?.on('ended', payload => {
 
 moodPicker?.querySelectorAll('[data-mood]').forEach(button => {
   button.addEventListener('click', () => {
+    if (staticPages) {
+      chatTitle.textContent = 'Live matching unavailable';
+      moodPicker.style.display = 'none';
+      matchBody.innerHTML = '<div class="system-message">This GitHub Pages site hosts the Heymate frontend only. Live matching and chat need the separate Heymate server, which is not deployed yet.</div>';
+      return;
+    }
     moodPicker.querySelectorAll('button').forEach(item => item.classList.remove('selected'));
     button.classList.add('selected');
     chatTitle.textContent = 'Finding a stranger…';
+    if (typeof io === 'undefined') {
+      showToast('Chat service is unavailable. Please try again later.');
+      return;
+    }
     if (!socket?.connected) socket = io({ transports: ['websocket', 'polling'] });
     socket.emit('find', { mood: button.dataset.mood });
   });
@@ -109,6 +122,10 @@ messageInput?.addEventListener('input', () => {
 });
 
 document.querySelector('#reportBtn')?.addEventListener('click', async () => {
+  if (staticPages) {
+    showToast('Reporting is unavailable while the chat service is offline.');
+    return;
+  }
   const reason = window.prompt('Why are you reporting this person?', 'Harassment');
   if (!reason) return;
   try {

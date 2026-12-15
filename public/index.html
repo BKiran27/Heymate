@@ -149,7 +149,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite">Finding someone nearby…</div>
 
-  <script src="/socket.io/socket.io.js"></script>
+  <script>if (!location.hostname.endsWith('github.io')) document.write('<script src="/socket.io/socket.io.js"><\/script>');</script>
   <script src="script.js"></script>
 </body>
 </html>
