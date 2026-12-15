@@ -139,8 +139,17 @@
         </div>
       </div>
       <div class="match-body" id="matchBody"></div>
+      <div class="voice-controls" id="voiceControls" hidden>
+        <span id="voiceStatus" role="status" aria-live="polite"></span>
+        <audio id="voicePreview" controls preload="metadata" hidden></audio>
+        <div class="voice-actions">
+          <button id="cancelVoice" type="button">Cancel</button>
+          <button id="sendVoice" type="button" disabled>Send voice note</button>
+        </div>
+      </div>
       <form class="match-form" id="messageForm">
         <button id="reportBtn" type="button" aria-label="Report conversation">!</button>
+        <button id="recordVoice" type="button" aria-label="Record voice note" title="Record voice note">🎙️</button>
         <input id="messageInput" autocomplete="off" maxlength="1000" placeholder="Type a message…" aria-label="Message">
         <button class="match-send" type="submit" aria-label="Send message">↑</button>
       </form>
@@ -150,6 +159,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite">Finding someone nearby…</div>
 
   <script>document.write('<script src="' + (location.hostname.endsWith('github.io') ? 'https://heymate-chat.onrender.com' : '') + '/socket.io/socket.io.js"><\/script>');</script>
-  <script src="script.js?v=20261216-4"></script>
+  <script src="script.js?v=20261216-5"></script>
 </body>
 </html>

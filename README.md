@@ -34,6 +34,7 @@ The GitHub Pages frontend connects to `https://heymate-chat.onrender.com` for So
 - Anonymous stranger matching
 - Mood selection
 - Real-time text chat
+- In-chat voice notes (up to 60 seconds; microphone permission required)
 - Typing indicators
 - Disconnect handling
 - Report endpoint

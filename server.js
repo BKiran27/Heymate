@@ -12,7 +12,11 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map(origin => origin.trim())
   .filter(Boolean);
-const io = new Server(server, { cors: { origin: allowedOrigins.length ? allowedOrigins : false } });
+const MAX_VOICE_SIZE_BYTES = 700 * 1024;
+const io = new Server(server, {
+  cors: { origin: allowedOrigins.length ? allowedOrigins : false },
+  maxHttpBufferSize: 800 * 1024
+});
 
 app.use((req, res, next) => {
   const origin = req.get('Origin');
@@ -80,6 +84,29 @@ io.on('connection', socket => {
     const text = String(payload?.text || '').trim().slice(0, 1000);
     if (!text) return;
     io.to(peerId).emit('message', { id: uuid(), text, sender: 'stranger', at: Date.now() });
+  });
+
+  socket.on('voice-note', (payload, acknowledge) => {
+    const respond = typeof acknowledge === 'function' ? acknowledge : () => {};
+    const peerId = peers.get(socket.id);
+    if (!peerId) return respond({ ok: false, error: 'You are not in an active chat.' });
+
+    const audio = payload?.audio;
+    const mimeType = String(payload?.mimeType || '').slice(0, 80);
+    const duration = Number(payload?.duration);
+    const validAudio = Buffer.isBuffer(audio) || audio instanceof Uint8Array;
+    const validMimeType = /^audio\/(?:webm|mp4|ogg|wav)(?:;|$)/i.test(mimeType);
+    if (!validAudio || audio.byteLength < 1 || audio.byteLength > MAX_VOICE_SIZE_BYTES
+      || !validMimeType || !Number.isFinite(duration) || duration < 1 || duration > 60) {
+      return respond({ ok: false, error: 'This voice note is invalid or too large to send.' });
+    }
+
+    io.to(peerId).emit('voice-note', {
+      audio,
+      mimeType,
+      duration: Math.round(duration)
+    });
+    respond({ ok: true });
   });
 
   socket.on('typing', payload => {
