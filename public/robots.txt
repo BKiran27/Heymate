@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bkiran27.github.io/Heymate/sitemap.xml
