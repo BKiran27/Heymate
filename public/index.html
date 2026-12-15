@@ -149,7 +149,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite">Finding someone nearby…</div>
 
-  <script>if (!location.hostname.endsWith('github.io')) document.write('<script src="/socket.io/socket.io.js"><\/script>');</script>
-  <script src="script.js?v=20261216-2"></script>
+  <script>document.write('<script src="' + (location.hostname.endsWith('github.io') ? 'https://heymate-chat.onrender.com' : '') + '/socket.io/socket.io.js"><\/script>');</script>
+  <script src="script.js?v=20261216-3"></script>
 </body>
 </html>

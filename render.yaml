@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: heymate-chat
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIENT_ORIGIN
+        value: https://bkiran27.github.io
