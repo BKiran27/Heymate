@@ -10,8 +10,9 @@ const chatTitle = document.querySelector('#chatTitle');
 const staticPages = location.hostname.endsWith('github.io');
 const CHAT_SERVER_URL = staticPages ? 'https://heymate-chat.onrender.com' : location.origin;
 const socket = typeof io !== 'undefined'
-  ? io(CHAT_SERVER_URL, { transports: ['websocket', 'polling'] })
+  ? io(CHAT_SERVER_URL, { transports: ['websocket', 'polling'], timeout: 60000 })
   : null;
+let matchingMood = null;
 
 function showToast(text) {
   toast.textContent = text;
@@ -30,6 +31,7 @@ function openChat() {
 }
 
 function closeConnection() {
+  matchingMood = null;
   if (socket) socket.emit('leave');
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
@@ -41,8 +43,16 @@ closeChat?.addEventListener('click', closeConnection);
 modal?.addEventListener('click', event => { if (event.target === modal) closeConnection(); });
 
 socket?.on('connect_error', () => {
-  chatTitle.textContent = 'Chat service unavailable';
-  showToast('Could not connect to Heymate chat. Please try again shortly.');
+  if (matchingMood) {
+    chatTitle.textContent = 'Reconnecting to chat…';
+    showToast('The chat server is reconnecting. Please keep this window open.');
+  }
+});
+
+socket?.on('connect', () => {
+  if (!matchingMood) return;
+  chatTitle.textContent = 'Finding a stranger…';
+  socket.emit('find', { mood: matchingMood });
 });
 
 socket?.on('status', status => {
@@ -51,6 +61,7 @@ socket?.on('status', status => {
 });
 
 socket?.on('matched', () => {
+  matchingMood = null;
   chatTitle.textContent = 'You’re connected';
   moodPicker.style.display = 'none';
   matchBody.innerHTML = '<div class="system-message">You’re chatting with a stranger. Be kind, and never share private information.</div>';
@@ -76,6 +87,7 @@ socket?.on('typing', typing => {
 });
 
 socket?.on('ended', payload => {
+  matchingMood = null;
   chatTitle.textContent = 'Chat ended';
   moodPicker.style.display = 'none';
   const ended = document.createElement('div');
@@ -87,15 +99,18 @@ socket?.on('ended', payload => {
 
 moodPicker?.querySelectorAll('[data-mood]').forEach(button => {
   button.addEventListener('click', () => {
+    if (!socket) {
+      chatTitle.textContent = 'Chat service unavailable';
+      showToast('Chat could not be initialized. Refresh and try again.');
+      return;
+    }
+    matchingMood = button.dataset.mood;
     moodPicker.querySelectorAll('button').forEach(item => item.classList.remove('selected'));
     button.classList.add('selected');
     chatTitle.textContent = 'Finding a stranger…';
-    if (!socket) {
-      showToast('Chat service is unavailable. Please try again later.');
-      return;
-    }
-    if (!socket.connected) socket.connect();
-    socket.emit('find', { mood: button.dataset.mood });
+    matchBody.innerHTML = '<div class="waiting-state"><span></span><p>Connecting to Heymate…</p></div>';
+    if (socket.connected) socket.emit('find', { mood: matchingMood });
+    else socket.connect();
   });
 });
 

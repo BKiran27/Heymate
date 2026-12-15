@@ -14,6 +14,20 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
   .filter(Boolean);
 const io = new Server(server, { cors: { origin: allowedOrigins.length ? allowedOrigins : false } });
 
+app.use((req, res, next) => {
+  const origin = req.get('Origin');
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.vary('Origin');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(!origin || allowedOrigins.includes(origin) ? 204 : 403);
+  }
+  next();
+});
+
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -24,8 +38,8 @@ const peers = new Map();
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'Heymate', waiting: waiting.size }));
 
 app.post('/api/report', (req, res) => {
-  const reason = String(req.body.reason || '').trim().slice(0, 120);
-  const device = String(req.body.deviceId || '').trim().slice(0, 80);
+  const reason = String(req.body?.reason || '').trim().slice(0, 120);
+  const device = String(req.body?.deviceId || '').trim().slice(0, 80);
   if (!reason || !device) return res.status(400).json({ error: 'A reason and device ID are required.' });
   const id = uuid();
   fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
