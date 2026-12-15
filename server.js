@@ -1,0 +1,93 @@
+const express = require('express');
+const helmet = require('helmet');
+const http = require('http');
+const { Server } = require('socket.io');
+const { v4: uuid } = require('uuid');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(',') : false } });
+
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(express.json({ limit: '32kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+const waiting = new Map();
+const peers = new Map();
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'Heymate', waiting: waiting.size }));
+
+app.post('/api/report', (req, res) => {
+  const reason = String(req.body.reason || '').trim().slice(0, 120);
+  const device = String(req.body.deviceId || '').trim().slice(0, 80);
+  if (!reason || !device) return res.status(400).json({ error: 'A reason and device ID are required.' });
+  const id = uuid();
+  fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
+  fs.appendFileSync(path.join(__dirname, 'data', 'reports.jsonl'), JSON.stringify({ id, reason, device, at: new Date().toISOString() }) + '\n');
+  res.status(201).json({ id, received: true });
+});
+
+app.get(['/app', '/chat', '/safety', '/privacy', '/terms', '/rules'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+function pairUsers(socket, mood) {
+  const compatible = [...waiting.entries()].find(([id, entry]) => id !== socket.id && (!entry.mood || !mood || entry.mood === mood || entry.mood === 'surprise' || mood === 'surprise'));
+  if (!compatible) {
+    waiting.set(socket.id, { mood, name: 'Stranger', joined: Date.now() });
+    socket.emit('status', { type: 'waiting' });
+    return;
+  }
+  const [peerId, peer] = compatible;
+  waiting.delete(peerId);
+  peers.set(socket.id, peerId);
+  peers.set(peerId, socket.id);
+  const room = `chat:${uuid()}`;
+  socket.join(room);
+  io.sockets.sockets.get(peerId)?.join(room);
+  io.to(room).emit('matched', { room, peers: 2 });
+}
+
+io.on('connection', socket => {
+  socket.on('find', ({ mood = 'surprise', name = 'Stranger' } = {}) => {
+    if (peers.has(socket.id) || waiting.has(socket.id)) return;
+    pairUsers(socket, String(mood).slice(0, 24));
+  });
+
+  socket.on('message', payload => {
+    const peerId = peers.get(socket.id);
+    if (!peerId) return;
+    const text = String(payload?.text || '').trim().slice(0, 1000);
+    if (!text) return;
+    io.to(peerId).emit('message', { id: uuid(), text, sender: 'stranger', at: Date.now() });
+  });
+
+  socket.on('typing', payload => {
+    const peerId = peers.get(socket.id);
+    if (peerId) io.to(peerId).emit('typing', Boolean(payload));
+  });
+
+  socket.on('leave', () => {
+    const peerId = peers.get(socket.id);
+    waiting.delete(socket.id);
+    peers.delete(socket.id);
+    if (peerId) {
+      peers.delete(peerId);
+      io.to(peerId).emit('ended', { reason: 'The other person left.' });
+    }
+  });
+
+  socket.on('disconnect', () => {
+    waiting.delete(socket.id);
+    const peerId = peers.get(socket.id);
+    if (peerId) {
+      peers.delete(peerId);
+      io.to(peerId).emit('ended', { reason: 'Connection lost.' });
+    }
+  });
+});
+
+const port = process.env.PORT || 3000;
+server.listen(port, () => console.log(`Heymate listening on http://localhost:${port}`));

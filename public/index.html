@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f1e8" />
+  <title>Heymate — meet someone, somewhere</title>
+  <meta name="description" content="Meet a random human for a genuine chat." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Heymate home">
+      <span class="brand-mark"><span></span><span></span></span>
+      <span>heymate</span>
+    </a>
+    <nav class="header-nav" aria-label="Main navigation">
+      <span class="online"><i></i> online</span>
+      <a href="/safety.html">Safety</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A stranger is closer than you think</p>
+        <h1>Someone, somewhere,<br><em>is waiting to meet you.</em></h1>
+        <p class="intro">No accounts. No followers. No profiles. One tap and you’re texting a random human. Switch to voice or video only if you both want to.</p>
+        <button class="primary-btn" id="findBtn" type="button">
+          <span>Find a stranger</span>
+          <span class="arrow">→</span>
+        </button>
+        <p class="note">18+ only · works in your browser, nothing to install</p>
+      </div>
+
+      <div class="chat-wrap" aria-label="Example conversation">
+        <div class="glow"></div>
+        <article class="chat-card">
+          <header class="chat-person">
+            <div class="avatar">A</div>
+            <div>
+              <strong>Aiko</strong>
+              <span>Somewhere</span>
+            </div>
+            <button class="dots" aria-label="More options">•••</button>
+          </header>
+
+          <div class="messages">
+            <div class="message-row">
+              <span class="speaker">Aiko</span>
+              <p>Hi! Guess which country I’m in.</p>
+            </div>
+            <div class="message-row me">
+              <span class="speaker">Me</span>
+              <p>Ha, okay. Somewhere cold?</p>
+            </div>
+            <button class="icebreaker" type="button">
+              <span class="ice-icon">✦</span>
+              <span><small>Icebreaker</small>What’s a food from home you’d miss most?</span>
+            </button>
+            <div class="swap-request">
+              <span class="swap-icon">↗</span>
+              <span>Aiko wants to swap countries</span>
+            </div>
+          </div>
+
+          <footer class="chat-input">
+            <button type="button" aria-label="Add attachment">+</button>
+            <span>Send a chat</span>
+            <button class="send" type="button" aria-label="Send">↑</button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <section class="features" aria-label="Features">
+      <article>
+        <div class="feature-icon mystery">◉</div>
+        <h2>The mystery</h2>
+        <p>Pick any name you like. Everything else stays hidden unless you both choose to swap countries or interests.</p>
+      </article>
+      <article>
+        <div class="feature-icon mood">~</div>
+        <h2>Pick a mood</h2>
+        <p>Casual chat, deep talk, venting, debate, or surprise me. You’re matched on what you want to talk about, not who.</p>
+      </article>
+      <article>
+        <div class="feature-icon talk">◌</div>
+        <h2>Talk when ready</h2>
+        <p>Start in text. Voice or video only when you both say yes, and you can blur yourself any time.</p>
+      </article>
+      <article>
+        <div class="feature-icon never">✦</div>
+        <h2>Never awkward</h2>
+        <p>Gone quiet? Tap for a funny, deep or weird question to keep it going.</p>
+      </article>
+    </section>
+
+    <section class="safety" id="safety">
+      <div>
+        <p class="eyebrow">Built for real humans</p>
+        <h2>No signup doesn’t mean no rules.</h2>
+        <p>Adults only, age-checked once. Block or report in one tap. Chats disappear when either of you leaves, except what’s needed to review a report.</p>
+      </div>
+      <a href="/safety.html">How we keep it safe <span>→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>heymate · 18+</span>
+    <nav aria-label="Footer navigation">
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/rules.html">Community rules</a>
+    </nav>
+  </footer>
+
+  <div class="chat-modal" id="chatModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <div class="chat-shell">
+      <header class="match-header">
+        <div><span class="status-dot"></span><strong id="chatTitle">Finding a stranger</strong></div>
+        <button id="closeChat" type="button" aria-label="Close chat">×</button>
+      </header>
+      <div class="mood-picker" id="moodPicker">
+        <p>What kind of conversation?</p>
+        <div>
+          <button type="button" data-mood="casual">Casual</button>
+          <button type="button" data-mood="deep">Deep talk</button>
+          <button type="button" data-mood="vent">Venting</button>
+          <button type="button" data-mood="debate">Debate</button>
+          <button type="button" data-mood="surprise">Surprise me</button>
+        </div>
+      </div>
+      <div class="match-body" id="matchBody"></div>
+      <form class="match-form" id="messageForm">
+        <button id="reportBtn" type="button" aria-label="Report conversation">!</button>
+        <input id="messageInput" autocomplete="off" maxlength="1000" placeholder="Type a message…" aria-label="Message">
+        <button class="match-send" type="submit" aria-label="Send message">↑</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Finding someone nearby…</div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
