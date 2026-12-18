@@ -31,6 +31,7 @@
     </a>
     <nav class="header-nav" aria-label="Main navigation">
       <span class="online"><i></i> online</span>
+      <a href="#mood-world">Mood map</a>
       <a href="safety.html">Safety</a>
     </nav>
   </header>
@@ -111,6 +112,136 @@
       </article>
     </section>
 
+    <section class="mood-world" id="mood-world" aria-labelledby="moodWorldTitle">
+      <div class="mood-world-heading">
+        <div>
+          <p class="eyebrow">A little less alone</p>
+          <h2 id="moodWorldTitle">Somewhere, someone gets it.</h2>
+          <p>Leave a small anonymous note. Find a feeling that sounds familiar, and let someone know they’re not alone.</p>
+        </div>
+        <div class="world-actions">
+          <button class="world-primary" id="openFeeling" type="button">Leave a feeling <span>＋</span></button>
+          <button class="world-secondary" id="openNotifications" type="button">Your waves <span id="notificationCount" hidden>0</span></button>
+        </div>
+      </div>
+
+      <div class="mood-world-grid">
+        <div class="mood-map-panel">
+          <div class="mood-map-topline">
+            <span><i></i> A quiet corner of the world</span>
+            <button id="refreshFeelings" type="button" aria-label="Refresh feelings">↻</button>
+          </div>
+          <div class="mood-map" id="moodMap" role="region" aria-label="Illustrative map of shared feelings. Exact locations are never collected.">
+            <svg viewBox="0 0 900 440" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="mapOcean" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#253f49"/>
+                  <stop offset="1" stop-color="#152a35"/>
+                </linearGradient>
+              </defs>
+              <rect width="900" height="440" rx="26" fill="url(#mapOcean)"/>
+              <g class="map-grid" fill="none" stroke="#bfd3cc" stroke-opacity=".14">
+                <path d="M0 88h900M0 176h900M0 264h900M0 352h900"/>
+                <path d="M150 0v440M300 0v440M450 0v440M600 0v440M750 0v440"/>
+              </g>
+              <g class="map-land" fill="#9bb6a0" fill-opacity=".72">
+                <path d="M108 100 137 70 177 62 206 76 231 75 250 95 240 118 218 125 208 148 186 157 177 183 153 197 141 222 123 217 116 194 98 180 91 154 76 141 84 119Z"/>
+                <path d="m210 220 21 9 15 24-6 28-14 17-6 33-16 31-16 37-14-6-4-31-16-26 7-35-9-24 13-27 21-14Z"/>
+                <path d="m376 93 23-22 33 2 17 13 37-8 26 15 28-3 19 18-14 19-28 3-16 18-26-6-19 18-22-9-14-22-24 4-18-15-23 3Z"/>
+                <path d="m408 159 32-16 32 8 20 24 1 36-16 29-8 37-22 28-18-11-8-30-18-26 6-29-12-25Z"/>
+                <path d="m518 99 24-17 49 1 17 14 48-5 30 18-9 22-34 7-17 17-38-3-24 15-24-15-18-17-25-3Z"/>
+                <path d="m623 182 27-9 32 12 16 25-11 24-29 12-29-9-16-21 2-22Z"/>
+                <path d="m702 299 21-13 25 7 11 19-17 19-27-4-15-13Z"/>
+              </g>
+              <g class="map-latitude" fill="none" stroke="#d8ff73" stroke-opacity=".2">
+                <ellipse cx="450" cy="220" rx="362" ry="172"/>
+                <ellipse cx="450" cy="220" rx="238" ry="172"/>
+                <ellipse cx="450" cy="220" rx="112" ry="172"/>
+              </g>
+            </svg>
+            <div class="mood-map-pins" id="moodMapPins"></div>
+            <div class="mood-map-controls">
+              <button id="pauseMap" type="button" aria-label="Pause map marker animations" aria-pressed="false">Ⅱ</button>
+              <button id="expandMap" type="button" aria-label="Expand map" aria-pressed="false">⛶</button>
+            </div>
+            <div class="map-caption"><span>Feelings, not locations.</span><span id="mapNoteCount">Loading notes…</span></div>
+          </div>
+          <p class="map-privacy">No GPS. Your note appears in a broad, approximate place — never at your exact location.</p>
+        </div>
+
+        <div class="feelings-feed-panel">
+          <div class="feelings-feed-heading">
+            <div><p class="eyebrow">Notes from strangers</p><h3 id="feedHeading">Around the world</h3></div>
+            <button id="toggleMyFeelings" type="button">My notes</button>
+          </div>
+          <div class="feeling-filters">
+            <label>Mood
+              <select id="moodFilter">
+                <option value="">All moods</option><option value="happy">Happy</option><option value="sad">Sad</option>
+                <option value="tired">Tired</option><option value="bored">Bored</option><option value="nervous">Nervous</option>
+                <option value="calm">Calm</option><option value="hopeful">Hopeful</option><option value="mixed">Mixed</option>
+              </select>
+            </label>
+            <label>Language
+              <select id="languageFilter">
+                <option value="">All languages</option><option>English</option><option>Spanish</option><option>French</option>
+                <option>Hindi</option><option>Urdu</option><option>Other</option>
+              </select>
+            </label>
+          </div>
+          <button class="daily-question" id="dailyQuestion" type="button">
+            <span>✦ A small question for today</span>
+            <strong>What’s one thing you wish someone understood?</strong>
+            <span>Answer with a note →</span>
+          </button>
+          <div class="feelings-feed" id="feelingsFeed" aria-live="polite">
+            <div class="feed-empty">Finding a little company…</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="paper-plane-section" aria-labelledby="paperPlaneTitle">
+        <div class="plane-intro">
+          <p class="eyebrow">Send a thought into the distance</p>
+          <h3 id="paperPlaneTitle">A note can find its way back.</h3>
+          <p>Fold a question or a little advice into an anonymous paper plane. Catch one from someone else, and send a kind reply.</p>
+          <details class="plane-how">
+            <summary>How paper notes work</summary>
+            <p>Your note can be caught by up to three strangers for 72 hours. They can each reply once. Your country is optional; precise location is never collected.</p>
+          </details>
+          <button class="world-secondary" id="loadMyPlanes" type="button">My paper planes</button>
+        </div>
+        <div class="plane-compose-card">
+          <div class="plane-mode" role="group" aria-label="Choose what to send">
+            <button class="selected" type="button" data-plane-type="ask" aria-pressed="true">Ask a question</button>
+            <button type="button" data-plane-type="advice" aria-pressed="false">Offer a little advice</button>
+          </div>
+          <label class="sr-only" for="planeText">Write your paper note</label>
+          <textarea id="planeText" maxlength="180" placeholder="What would you like to ask the world?"></textarea>
+          <div class="plane-form-footer">
+            <span id="planeCount">0 / 180</span>
+            <label class="country-choice"><input id="planeShowCountry" type="checkbox"> Add a country</label>
+            <select id="planeCountry" aria-label="Country to show" hidden>
+              <option value="">Select a country</option><option>India</option><option>United States</option><option>United Kingdom</option>
+              <option>Canada</option><option>Australia</option><option>Brazil</option><option>France</option><option>Germany</option>
+              <option>Japan</option><option>Nigeria</option><option>South Africa</option><option>Mexico</option><option>Indonesia</option>
+              <option>Pakistan</option><option>Other</option>
+            </select>
+          </div>
+          <button class="plane-idea" id="planeIdea" type="button">Give me a writing idea</button>
+          <button class="world-primary plane-send" id="sendPlane" type="button">Fold and send <span>↗</span></button>
+        </div>
+        <div class="plane-catch-card">
+          <div class="plane-illustration" aria-hidden="true">✈</div>
+          <p class="eyebrow">A note from somewhere</p>
+          <h4>Catch a paper plane</h4>
+          <p id="catchPlaneHint">See a small thought from another anonymous visitor.</p>
+          <button class="world-primary" id="catchPlane" type="button">Catch one <span>↗</span></button>
+        </div>
+      </section>
+      <div class="my-planes-panel" id="myPlanesPanel" hidden aria-live="polite"></div>
+    </section>
+
     <section class="safety" id="safety">
       <div>
         <p class="eyebrow">Built for real humans</p>
@@ -164,9 +295,66 @@
     </div>
   </div>
 
+  <dialog class="community-dialog" id="feelingDialog" aria-labelledby="feelingDialogTitle">
+    <form id="feelingForm" method="dialog">
+      <header><div><p class="eyebrow">A note for the world</p><h2 id="feelingDialogTitle">How are you, really?</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <div class="feeling-mood-picker" role="group" aria-label="Choose a mood">
+        <button type="button" data-feeling-mood="happy" aria-pressed="true">😄 <span>Happy</span></button>
+        <button type="button" data-feeling-mood="sad" aria-pressed="false">😢 <span>Sad</span></button>
+        <button type="button" data-feeling-mood="tired" aria-pressed="false">🥱 <span>Tired</span></button>
+        <button type="button" data-feeling-mood="bored" aria-pressed="false">😑 <span>Bored</span></button>
+        <button type="button" data-feeling-mood="nervous" aria-pressed="false">😬 <span>Nervous</span></button>
+        <button type="button" data-feeling-mood="calm" aria-pressed="false">😌 <span>Calm</span></button>
+        <button type="button" data-feeling-mood="hopeful" aria-pressed="false">🤞 <span>Hopeful</span></button>
+        <button type="button" data-feeling-mood="mixed" aria-pressed="false">🫠 <span>Mixed</span></button>
+      </div>
+      <label class="sr-only" for="feelingText">Your note</label>
+      <textarea id="feelingText" maxlength="280" placeholder="Put a small, honest thought into words…" required></textarea>
+      <div class="feeling-form-row"><span id="feelingCount">0 / 280</span><label>Language
+        <select id="feelingLanguage"><option>English</option><option>Spanish</option><option>French</option><option>Hindi</option><option>Urdu</option><option>Other</option></select>
+      </label></div>
+      <label class="country-choice"><input id="feelingShowCountry" type="checkbox"> Let me show a country (optional)</label>
+      <select id="feelingCountry" aria-label="Country to show" hidden>
+        <option value="">Select a country</option><option>India</option><option>United States</option><option>United Kingdom</option>
+        <option>Canada</option><option>Australia</option><option>Brazil</option><option>France</option><option>Germany</option>
+        <option>Japan</option><option>Nigeria</option><option>South Africa</option><option>Mexico</option><option>Indonesia</option>
+        <option>Pakistan</option><option>Other</option>
+      </select>
+      <p class="community-disclosure">Public to everyone for up to 24 hours. Don’t include names, links, or contact details. This is a peer space, not crisis support.</p>
+      <button class="world-primary" type="submit" id="postFeeling">Share anonymously <span>↗</span></button>
+      <p class="dialog-status" id="feelingStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog class="community-dialog" id="communityNotifications" aria-labelledby="notificationsTitle">
+    <div><header><div><p class="eyebrow">A little kindness came back</p><h2 id="notificationsTitle">Your waves</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <div id="notificationsFeed" class="notifications-feed" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <dialog class="community-dialog" id="planeCatchDialog" aria-labelledby="planeCatchTitle">
+    <div><header><div><p class="eyebrow">Caught somewhere in the sky</p><h2 id="planeCatchTitle">A paper thought</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <p class="caught-plane-country" id="caughtPlaneCountry"></p>
+      <blockquote id="caughtPlaneText"></blockquote>
+      <form id="planeReplyForm"><label for="planeReplyText">Send one kind reply</label><textarea id="planeReplyText" maxlength="180" placeholder="A thoughtful word can travel far…" required></textarea>
+        <p class="community-disclosure">Your reply is anonymous. Please don’t include personal details or links.</p>
+        <button class="world-primary" type="submit">Send reply <span>↗</span></button><p class="dialog-status" id="planeReplyStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="community-dialog" id="kindWordDialog" aria-labelledby="kindWordTitle">
+    <form id="kindWordForm"><header><div><p class="eyebrow">A little kindness</p><h2 id="kindWordTitle">Send a kind word</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></header>
+      <label class="sr-only" for="kindWordText">Your kind word</label><textarea id="kindWordText" maxlength="160" placeholder="Let them know they’re not alone…" required></textarea>
+      <p class="community-disclosure">Only the author will be notified. Keep it kind and anonymous.</p>
+      <button class="world-primary" type="submit">Send kindness <span>↗</span></button><p class="dialog-status" id="kindWordStatus" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite">Finding someone nearby…</div>
 
   <script>document.write('<script src="' + (location.hostname.endsWith('github.io') ? 'https://heymate-chat.onrender.com' : '') + '/socket.io/socket.io.js"><\/script>');</script>
   <script src="script.js?v=20261216-6"></script>
+  <script src="community.js?v=20261218-1"></script>
 </body>
 </html>
